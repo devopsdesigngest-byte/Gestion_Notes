@@ -1,0 +1,7 @@
+
+CREATE TABLE IF NOT EXISTS classes (
+    id SERIAL PRIMARY KEY,
+    nom_niveau VARCHAR(50) NOT NULL
+
+);
+
