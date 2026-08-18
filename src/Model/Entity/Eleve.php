@@ -2,21 +2,24 @@
 
 class Eleve {
     
-    private int $id;
+    private ?int $id;
     private string $nom_complet;
     private string $matricule;
+    private array $inscription = [];
 
-    public function __construct(int $id, string $nom_complet, string $matricule) {
+    public function __construct(?int $id, string $nom_complet, string $matricule) {
         $this->id = $id;
         $this->nom_complet = $nom_complet;
         $this->matricule = $matricule;
+        $this->inscription = [];
     }
 
-    public function getId(): int {
+    public function getId(): ?int {
         return $this->id;
     }
     public function setId(int $id): void {
-        $this->id = $id;
+        if($id > 0)
+            $this->id = $id;
     }
 
     public function getNomComplet(): string {
@@ -31,6 +34,10 @@ class Eleve {
     }
     public function setMatricule(string $matricule): void {
         $this->matricule = $matricule;
+    }
+
+    public function getInscription(): array {
+        return $this->inscription;
     }
 
 }

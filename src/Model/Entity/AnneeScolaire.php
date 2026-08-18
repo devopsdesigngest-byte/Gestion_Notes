@@ -2,16 +2,19 @@
 
 class AnneeScolaire {
     
-    private int $id;
-    private string $nom_matiere;
+    private ?int $id;
+    private int $annee_debut;
+    private int $annee_fin;
+    private array $inscription = [];
 
-    public function __construct(int $id, int $annee_debut, int $annee_fin) {
+    public function __construct(?int $id, int $annee_debut, int $annee_fin) {
         $this->id = $id;
         $this->annee_debut = $annee_debut;
         $this->annee_fin = $annee_fin;
+        $this->inscription = [];        
     }
 
-    public function getId(): int {
+    public function getId(): ?int {
         return $this->id;
     }
     public function setId(int $id): void {
@@ -32,12 +35,8 @@ class AnneeScolaire {
         $this->code = $code;
     }
 
+    public function getInscription(): array {
+        return $this->inscription;
+    }
+
 }
-
-
-
-// CREATE TABLE IF NOT EXISTS annee_scolaires (
-//     id SERIAL PRIMARY KEY,
-//      INT NOT NULL,
-//      INT NOT NULL
-// );

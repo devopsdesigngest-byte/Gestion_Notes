@@ -1,6 +1,6 @@
 <?php
 
-class Fournisseur {
+class Utilisateur {
     
     private int $id;
     private string $nom_complet;
@@ -8,12 +8,15 @@ class Fournisseur {
     private string $matricule;
     private string $adresse;
 
-    public function __construct(int $id, string $nom, string $email, string $numero_telephone, string $adresse) {
+    private Role $role;
+
+    public function __construct(int $id, string $nom, string $prenom, string $email, string $mot_de_passe, Role $role) {
         $this->id = $id;
         $this->nom = $nom;
+        $this->prenom = $prenom;
         $this->email = $email;
-        $this->numero_telephone = $numero_telephone;
-        $this->adresse = $adresse;
+        $this->mot_de_passe = $mot_de_passe;
+        $this->role = $role;
     }
 
     public function getId(): int {
@@ -32,6 +35,15 @@ class Fournisseur {
         $this->nom = $nom;
     }
 
+
+    public function getPrenom(): string {
+        return $this->prenom;
+    }
+
+    public function setPrenom(string $prenom): void {
+        $this->prenom = $prenom;
+    }
+
     public function getEmail(): string {
         return $this->email;
     }
@@ -40,33 +52,24 @@ class Fournisseur {
         $this->email = $email;
     }
 
-    public function getNumeroTelephone(): string {
-        return $this->numero_telephone;
+    public function getMotDePasse(): string {
+        return $this->mot_de_passe;
     }
 
-    public function setNumeroTelephone(string $numero_telephone): void {
-        $this->numero_telephone = $numero_telephone;
+    public function setMotDePasse(string $mot_de_passe): void {
+        $this->mot_de_passe = $mot_de_passe;
     }
 
-    public function getAdresse(): string {
-        return $this->adresse;
+    public function getRole(): Role {
+        return $this->role;
     }
 
-    public function setAdresse(string $adresse): void {
-        $this->adresse = $adresse;
+    public function setRole(Role $role): void {
+        $this->role = $role;
     }
 }
 
 
 
 
-
-// CREATE TABLE IF NOT EXISTS utilisateurs (
-//     id SERIAL PRIMARY KEY,
-//     nom VARCHAR(100) NOT NULL,
-//     prenom VARCHAR(100) NOT NULL,
-//     email VARCHAR(150) UNIQUE NOT NULL,
-//     mot_de_passe VARCHAR(255) NOT NULL,
-//     role_id INT NOT NULL REFERENCES roles(id)
-// );
 
