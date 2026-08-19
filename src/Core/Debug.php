@@ -1,9 +1,9 @@
 <?php 
 
-require_once dirname(__DIR__, 2) . "/Database.php";
-require_once dirname(__DIR__, 2) . "/Model/Entity/Client.php";
-
 class Debug {
+
+    private function __construct(){} 
+
     public static function dump (mixed $data) : void {
         echo "<pre>";
             var_dump($data);
@@ -11,9 +11,8 @@ class Debug {
     }
 
     public static function dd (mixed $data) : void {
-        dump($data);
+        self::dump($data);
         die;
     }
 
-    // mes tests apres
 }

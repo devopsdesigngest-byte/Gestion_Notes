@@ -1,38 +1,45 @@
-<?php 
+<?php
+
 class Database {
-    private static ?PDO $connection = null;
 
-    private function __construct() {
-    }
+    private function __construct(){}
 
-    public static function getConnection() : PDO {
-        if(self::$connection === null) {
-            try {
-                self::$connection = new PDO('pgsql:host=localhost; port=5432; dbname=gestion_notes', 'postgres', '12345');
-                self::$connection->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-            } catch(PDOException $e) {
-                self::$connection = new PDO('sqlite:' . __DIR__ . '/../../erp.db');
-                self::$connection->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-                self::$connection->exec('PRAGMA foreign_keys = ON');
-            }
+    private static function getInstance(): PDO | null {
+        try {
+            $instance = null;
+            $dsn = "pgsql:host=localhost;dbname=gestion_note";
+            $instance = new PDO($dsn, "postgres", "12345");
+            $instance->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            return $instance;
+        } catch (PDOException $e) {
+            die("Erreur PostgreSQL : " . $e->getMessage());
+            return null;
         }
-        return self::$connection;
     }
 
-    public static function query(string $sql, bool $single = true) {
-        $query = self::getConnection()->query($sql);
-        return $single ? ($query->fetch(PDO::FETCH_ASSOC) ?: []) : $query->fetchAll(PDO::FETCH_ASSOC);
+    public static function query(string $sql, bool $single = true) : mixed {
+        $query = self::getInstance()->query($sql);
+        return $single ? $query->fetch() : $query->fetchAll(PDO::FETCH_OBJ);
     }
 
-    public static function executeQuery(string $sql, array $datas, bool $single = true) {
-        $prepare = self::getConnection()->prepare($sql);
+    private static function prepare(string $sql, array $datas): PDOStatement {
+        $prepare = Database::getInstance()->prepare($sql);
         $prepare->execute($datas);
-        return $single ? ($prepare->fetch(PDO::FETCH_ASSOC) ?: []) : $prepare->fetchAll(PDO::FETCH_ASSOC);
+        return $prepare;
     }
 
-    public static function executeUpdate(string $sql, array $datas): int {
-        $prepare = self::getConnection()->prepare($sql);
-        $prepare->execute($datas);
-        return $prepare->rowCount();
+    public static function executeQuery(string $sql, array $datas, bool $single = true) : mixed {
+        $statement = self::prepare($sql, $datas);
+        return $single ? $statement->fetch() : $statement->fetchAll(PDO::FETCH_OBJ);
+    }
+
+    public static function executeUpdate(string $sql, array $datas): int | string {
+        $statement = self::prepare($sql, $datas);
+        return (str_starts_with(strtoupper(trim($sql)), 'INSERT')) ? self::getInstance()->lastInsertId() : $statement->rowCount();
+    }
+
+    public static function getAllData(string $tableName) : array {
+        $sql = "SELECT * FROM $tableName";
+        return self::query($sql, false);
     }
 }

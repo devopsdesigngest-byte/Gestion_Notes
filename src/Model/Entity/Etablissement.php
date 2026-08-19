@@ -3,13 +3,11 @@
 class Etablissement {
     
     private ?int $id;
-    private int $nom;
-    private array $inscription = [];
+    private string $nom;
 
     public function __construct(?int $id, string $nom) {
         $this->id = $id;
         $this->nom = $nom;
-        $this->inscription = [];        
     }
 
     public function getId(): ?int {
@@ -26,8 +24,9 @@ class Etablissement {
         $this->nom = $nom;
     }
 
-    public function getInscription(): array {
-        return $this->inscription;
+    public static function toEntity(stdClass $obj) : Etablissement {
+        return new Etablissement(id: $obj->etablissement, nom: $obj->nometablissement);
     }
+
 
 }

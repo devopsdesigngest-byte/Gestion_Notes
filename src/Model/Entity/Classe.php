@@ -1,15 +1,17 @@
 <?php
+require_once dirname(__DIR__) . "/Entity/Etablissement.php";
 
 class Classe {
     
     private ?int $id;
     private string $nom_niveau;
-    private array $inscription = [];
 
-    public function __construct(?int $id, string $libelle) {
+    private Etablissement $etablissement;
+
+    public function __construct(?int $id, string $nom_niveau, Etablissement $etablissement) {
         $this->id = $id;
-        $this->libelle = $libelle;
-        $this->inscription = [];
+        $this->nom_niveau = $nom_niveau;
+        $this->etablissement = $etablissement;
     }
 
     public function getId(): ?int {
@@ -19,15 +21,22 @@ class Classe {
         $this->id = $id;
     }
 
-    public function getLibelle(): string {
-        return $this->libelle;
+    public function getNomNiveau(): string {
+        return $this->nom_niveau;
     }
-    public function setLibelle(string $libelle): void {
-        $this->libelle = $libelle;
+    public function setNomNiveau(string $nom_niveau): void {
+        $this->nom_niveau = $nom_niveau;
     }
 
-    public function getInscription(): array {
-        return $this->inscription;
+    public function getEtablissement(): Etablissement {
+        return $this->etablissement;
     }
+    public function setEtablissement(Etablissement $etablissement): void {
+        $this->etablissement = $etablissement;
+    }
+
+    public static function toEntity(stdClass $obj) : Classe {
+        return new Classe(id: $obj->classe, nom_niveau: $obj->nom_niveau, etablissement : Etablissement::toEntity($obj));
+    } 
 
 }

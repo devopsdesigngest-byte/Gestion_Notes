@@ -1,12 +1,13 @@
 <?php
+require_once dirname(__DIR__) . "/Entity/Role.php";
 
 class Utilisateur {
     
     private int $id;
-    private string $nom_complet;
+    private string $nom;
+    private string $prenom;
     private string $email;
-    private string $matricule;
-    private string $adresse;
+    private string $mot_de_passe;
 
     private Role $role;
 
@@ -67,9 +68,8 @@ class Utilisateur {
     public function setRole(Role $role): void {
         $this->role = $role;
     }
+
+     public static function toEntity(\stdClass $obj): self {
+        return new self(id: $obj->utilisateur, nom: $obj->nomutilisateur, prenom: $obj->prenomutilisateur, email: $obj->email, mot_de_passe: $obj->mot_de_passe, role: Role::toEntity($obj));
+    }
 }
-
-
-
-
-

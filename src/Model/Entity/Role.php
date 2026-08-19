@@ -4,12 +4,10 @@ class Role {
     
     private ?int $id;
     private string $libelle;
-    private array $utilisateur = [];
 
     public function __construct(?int $id, string $libelle) {
         $this->id = $id;
         $this->libelle = $libelle;
-        $this->utilisateur = [];
     }
 
     public function getId(): ?int {
@@ -26,12 +24,8 @@ class Role {
         $this->libelle = $libelle;
     }
 
-    public function getUtilisateur(): array {
-        return $this->utilisateur;
-    }
-
-    public function ajouterUtilisateur(Utilisateur $utilisateur): void { 
-        $this->utilisateurs[] = $utilisateur; 
+    public static function toEntity(stdClass $obj): self {
+        return new self(id: $obj->role, libelle: $obj->nom_role);
     }
 
 }

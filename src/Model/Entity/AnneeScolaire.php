@@ -5,13 +5,13 @@ class AnneeScolaire {
     private ?int $id;
     private int $annee_debut;
     private int $annee_fin;
-    private array $inscription = [];
+    private int $estActif;
 
-    public function __construct(?int $id, int $annee_debut, int $annee_fin) {
+    public function __construct(?int $id, int $annee_debut, int $annee_fin, int $estActif) {
         $this->id = $id;
         $this->annee_debut = $annee_debut;
         $this->annee_fin = $annee_fin;
-        $this->inscription = [];        
+        $this->estActif = $estActif;
     }
 
     public function getId(): ?int {
@@ -21,22 +21,32 @@ class AnneeScolaire {
         $this->id = $id;
     }
 
-    public function getAnneeDebut(): string {
-        return $this->nom_matiere;
+    public function getAnneeDebut(): int {
+        return $this->annee_debut;
     }
-    public function setAnneeDebut(string $nom_matiere): void {
-        $this->nom_matiere = $nom_matiere;
-    }
-
-    public function getCode(): string {
-        return $this->code;
-    }
-    public function setCode(string $code): void {
-        $this->code = $code;
+    public function setAnneeDebut(int $annee_debut): void {
+        $this->annee_debut = $annee_debut;
     }
 
-    public function getInscription(): array {
-        return $this->inscription;
+    public function getAnneeFin(): int {
+        return $this->annee_fin;
     }
+    public function setAnneeFin(int $annee_fin): void {
+        $this->annee_fin = $annee_fin;
+    }
+    public function getEstActif(): int
+    {
+        return $this->estActif;
+    }
+    public function setEstActif(int $estActif): void
+    {
+        $this->estActif = $estActif;
+    }
+
+
+
+    public static function toEntity(stdClass $obj) : AnneeScolaire {
+        return new AnneeScolaire(id: $obj->annee_scolaire, annee_debut: $obj->annee_debut, annee_fin: $obj->annee_fin, estActif: $obj->estactif);
+    } 
 
 }

@@ -1,34 +1,42 @@
 <?php
 
 class Transfert {
-    
-    private ?int $id;
-    private int $type;
-    private array $inscription = [];
 
-    public function __construct(?int $id, string $type) {
+    private ?int $id;
+
+    private Inscription $inscription;
+
+    private StatusTransfert $statusTransfert;
+
+    public function __construct(?int $id, Inscription $inscription, StatusTransfert $statusTransfert) {
         $this->id = $id;
-        $this->type = $type;
-        $this->inscription = [];        
+        $this->inscription = $inscription;
+        $this->statusTransfert = $statusTransfert;
     }
 
     public function getId(): ?int {
         return $this->id;
     }
+
     public function setId(int $id): void {
-        $this->id = $id;
+        if ($id > 0) {
+            $this->id = $id;
+        }
     }
 
-    public function getType(): string {
-        return $this->type;
-    }
-    public function setType(string $type): void {
-        if($trnasfert == "sortant" || $transfert == "entrant")
-            $this->type = $type;
-    }
-
-    public function getInscription(): array {
+    public function getInscription(): Inscription {
         return $this->inscription;
     }
 
+    public function setInscription(Inscription $inscription): void {
+        $this->inscription = $inscription;
+    }
+
+    public function getStatusTransfert(): StatusTransfert {
+        return $this->statusTransfert;
+    }
+
+    public function setStatusTransfert(StatusTransfert $statusTransfert): void {
+        $this->statusTransfert = $statusTransfert;
+    }
 }
