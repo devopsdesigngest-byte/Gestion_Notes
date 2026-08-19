@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -150,16 +149,27 @@ display:flex;align-items:center;justify-content:center;color:#387263;font-weight
 
         <select id="classe" onchange="filtrer()">
             <option value="">Toutes les classes</option>
-            <option>CM2</option>
-            <option>CP</option>
-            <option>CI</option>
+
+            <?php foreach ($allClasse as $classe): 
+                $id = $classe->getId();
+                $nom_niveau = $classe->getNomNiveau();
+            ?>
+                <option value="<?= $id ?>">
+                    <?= $nom_niveau ?>
+                </option>
+            <?php endforeach; ?>
+
         </select>
 
-        <select id="statut" onchange="filtrer()">
+
+        <select id="status" onchange="filtrer()">
             <option value="">Tous les statuts</option>
-            <option>Inscrit</option>
-            <option>Non affecté</option>
-            <option>En attente</option>
+            <?php foreach ($allStatus as $status): ?>
+                <option value="<?= $status->statut ?>">
+                    <?= $status->statut ?>
+                </option>
+            <?php endforeach; ?>
+
         </select>
 
         <span class="nombre">
