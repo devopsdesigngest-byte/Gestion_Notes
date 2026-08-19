@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -162,7 +163,7 @@ display:flex;align-items:center;justify-content:center;color:#387263;font-weight
         </select>
 
         <span class="nombre">
-            <b id="total">5</b> élève(s)
+            <b id="total"><?= $pagination['totalElements'] ?></b> élève(s)
         </span>
     </div>
 
@@ -181,12 +182,56 @@ display:flex;align-items:center;justify-content:center;color:#387263;font-weight
                 </tr>
             </thead>
 
-            <tbody id="liste"></tbody>
+            <tbody>
+                <?php foreach ($eleves as $inscription): ?>
+
+                    <?php
+                        $eleve = $inscription->getEleve();
+                        $classe = $inscription->getClasse();
+                        $etablissement = $classe->getEtablissement();
+                        $responsable = $eleve->getResponsable();
+                        $statut = $inscription->getStatus();
+                    ?>
+
+                    <tr>
+                        <td><?= $eleve->getNomComplet() ?></td>
+                        <td><?= $eleve->getMatricule() ?></td>
+                        <td><?= $classe->getNomNiveau() ?></td>
+                        <td><?= $etablissement->getNom() ?></td>
+                        <td><?= $responsable->getPrenom() . ' ' . $responsable->getNom() ?></td>
+                        <td><?= $statut->value ?></td>
+                        <td>
+                            <button type="button">Voir</button>
+                        </td>
+                    </tr>
+
+                <?php endforeach; ?>
+            </tbody>
         </table>
 
-        <div class="footer">
+        <!-- <div class="footer">
             <span>Dossiers synchronisés et sauvegardés</span>
             <span class="page">1</span>
+        </div> -->
+        <div class="footer">
+            <span>
+                <?= $pagination['totalElements'] ?> élève(s)
+            </span>
+            <div>
+                <?php if ($pagination['currentPage'] > 1): ?>
+                    <a href="?page=<?= $pagination['currentPage'] - 1 ?>">
+                        ←
+                    </a>
+                <?php endif; ?>
+                <span class="page">
+                    <?= $pagination['currentPage'] ?>
+                </span>
+                <?php if ($pagination['currentPage'] < $pagination['totalPages']): ?>
+                    <a href="?page=<?= $pagination['currentPage'] + 1 ?>">
+                        →
+                    </a>
+                <?php endif; ?>
+            </div>
         </div>
 
     </div>
@@ -201,100 +246,7 @@ display:flex;align-items:center;justify-content:center;color:#387263;font-weight
     </div>
 </div>
 
-<script>
 
-const eleves = [
-    ["AF","Awa Fall","2014-05-18","JE-26001","CM2 A","CM2","Marième Fall","+221 77 420 18 04","Inscrit"],
-    ["MB","Mariama Ba","2014-05-30","JE-26007","CM2 A","CM2","Khadidiatou Sy","+221 70 456 78 90","Inscrit"],
-    ["CT","Cheikh Tidiane","2018-02-15","JE-26008","CP A","CP","Ibrahima Tidiane","+221 77 999 88 77","Inscrit"],
-    ["MD","Mouhamed Diop","2019-03-10","JE-26011","Non affecté","CI","Babacar Diop","+221 77 333 22 11","Non affecté"],
-    ["AN","Aïssatou Ndiaye","2019-07-22","JE-26012","Non affecté","CI","Saliou Ndiaye","+221 78 444 33 22","En attente"]
-];
-
-function afficherEleves(data=eleves){
-
-    liste.innerHTML = data.map(e => {
-
-        let couleur = e[8]=="Inscrit" ? "inscrit" :
-                      e[8]=="En attente" ? "attente" : "non";
-
-        return `
-        <tr>
-            <td>
-                <div class="eleve">
-                    <div class="mini">${e[0]}</div>
-                    <div>
-                        <strong>${e[1]}</strong>
-                        <small>Né(e) le ${e[2]}</small>
-                    </div>
-                </div>
-            </td>
-            <td>${e[3]}</td>
-            <td>
-                <div class="classe">
-                    <strong>${e[4]}</strong>
-                    <small>${e[5]}</small>
-                </div>
-            </td>
-            <td>Primaire Al Amal</td>
-            <td>
-                <div class="resp">
-                    <strong>${e[6]}</strong>
-                    <small>${e[7]}</small>
-                </div>
-            </td>
-            <td>
-                <span class="badge ${couleur}">${e[8]}</span>
-            </td>
-            <td>
-                <button class="voir" onclick="voir('${e[1]}')">◉</button>
-            </td>
-        </tr>`;
-    }).join("");
-
-    total.textContent = data.length;
-}
-
-function filtrer(){
-
-    let recherche = search.value.toLowerCase();
-    let c = classe.value;
-    let s = statut.value;
-
-    let resultat = eleves.filter(e =>
-        (!recherche || e.join(" ").toLowerCase().includes(recherche)) &&
-        (!c || e[5] == c) &&
-        (!s || e[8] == s)
-    );
-
-    afficherEleves(resultat);
-}
-
-function ouvrirModal(titre){
-
-    document.getElementById("titre").textContent = titre;
-    document.getElementById("texte").textContent =
-        "Vous avez sélectionné : " + titre + ".";
-
-    modal.classList.add("active");
-}
-
-function voir(nom){
-
-    document.getElementById("titre").textContent = "Dossier élève";
-    document.getElementById("texte").textContent =
-        "Consultation du dossier de " + nom + ".";
-
-    modal.classList.add("active");
-}
-
-function fermerModal(){
-    modal.classList.remove("active");
-}
-
-afficherEleves();
-
-</script>
 
 </body>
 </html>
