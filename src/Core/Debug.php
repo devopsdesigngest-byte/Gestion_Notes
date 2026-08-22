@@ -1,7 +1,6 @@
 <?php 
 
 class Debug {
-
     private function __construct(){} 
 
     public static function dump (mixed $data) : void {

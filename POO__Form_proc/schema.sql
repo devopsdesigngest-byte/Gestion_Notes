@@ -87,6 +87,24 @@ CREATE TABLE IF NOT EXISTS transferts (
     status_transfert_id INT NOT NULL REFERENCES status_transfert(id)
 );
 
+-- Bourse éventuellement accordée pour une inscription
+CREATE TABLE IF NOT EXISTS bourses (
+    id SERIAL PRIMARY KEY,
+    inscription_id INT NOT NULL REFERENCES inscriptions(id),
+    type VARCHAR(20) NOT NULL CHECK (type IN ('partielle', 'totale')),
+    date_octroi DATE NOT NULL DEFAULT CURRENT_DATE
+);
+
+-- Pièces justificatives (documents) déposées pour une inscription
+CREATE TABLE IF NOT EXISTS documents (
+    id SERIAL PRIMARY KEY,
+    inscription_id INT NOT NULL REFERENCES inscriptions(id),
+    type VARCHAR(50) NOT NULL,
+    nom_original VARCHAR(255) NOT NULL,
+    chemin VARCHAR(255) NOT NULL,
+    date_depot TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 INSERT INTO roles (libelle) VALUES
 ('ADMINISTRATEUR'),
 ('ENSEIGNANT'),
@@ -167,6 +185,7 @@ INSERT INTO inscriptions (
 ('2026-08-11', 'INSCRIT', 2, 2, 3, 3),
 ('2026-08-12', 'EN ATTENTE', 3, 3, 3, 3),
 ('2026-08-13', 'INSCRIT', 4, 4, 3, 3),
+('2026-08-14', 'NON AFFECTE', 5, 5, 3, 3),
 ('2026-08-14', 'NON AFFECTE', 5, 5, 3, 3);
 
 INSERT INTO transferts (
@@ -179,33 +198,57 @@ INSERT INTO transferts (
 
 
 
+INSERT INTO inscriptions (
+    date_inscription,
+    status,
+    eleve_id,
+    classe_id,
+    annee_scolaire_id,
+    utilisateur_id
+) VALUES (
+    CURRENT_DATE,
+    'INSCRIT',
+    5,
+    7,
+    3,
+    3
+);
+
+
+INSERT INTO inscriptions (
+    date_inscription,
+    status,
+    eleve_id,
+    classe_id,
+    annee_scolaire_id,
+    utilisateur_id
+) VALUES (
+    '2025-09-10',
+    'INSCRIT',
+    3,
+    3,
+    2,
+    3
+);
+
+INSERT INTO inscriptions (
+    date_inscription,
+    status,
+    eleve_id,
+    classe_id,
+    annee_scolaire_id,
+    utilisateur_id
+) VALUES (
+    CURRENT_DATE,
+    'INSCRIT',
+    3,
+    4,
+    3,
+    3
+);
 
 
 
 
 
 
-
-
-
-
-SELECT i.id, e.nom_complet, e.matricule, 
-        c.nom_niveau AS classe,
-         r.prenom AS prenomresponsable, r.nom AS nomresponsable, r.numero, r.id AS responsable,
-                    et.nom AS nometablissement,
-                    e.id AS eleve, c.id AS classe, e.dtaNaiss, 
-                    et.id AS etablissement,
-                    an.annee_debut, an.annee_fin,           
-                    u.prenom AS prenomUtilisateur, u.nom AS nomUtilisateur, u.email,  u.mot_de_passe,
-                    ro.libelle AS nom_role
-
-                FROM inscriptions i
-                INNER JOIN eleves e ON e.id = i.eleve_id
-                INNER JOIN responsables r ON r.id = e.responsable_id
-                INNER JOIN classes c ON c.id = i.classe_id
-                INNER JOIN etablissements et ON et.id = c.etablissement_id
-                INNER JOIN annee_scolaires an ON an.id = i.annee_scolaire_id
-                INNER JOIN utilisateurs u ON u.id = i.utilisateur_id
-                INNER JOIN roles ro ON ro.id = u.role_id
-
-                WHERE i.annee_scolaire_id = 3;

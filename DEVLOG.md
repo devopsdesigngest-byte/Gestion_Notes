@@ -16,3 +16,16 @@ et dans mes entités j'ai appliqué les concepts suivants :
 __construct : qui sert a initialisé mon constructeur.
 getter et setter : vu que nos attributs sont a private 
 getter et setter permettent de les rendre visible ailleurs 
+
+
+
+
+
+
+
+
+
+
+
+
+

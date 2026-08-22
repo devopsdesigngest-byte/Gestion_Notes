@@ -1,10 +1,12 @@
-<?php 
+<?php
 require_once dirname(__DIR__) . "/Entity/Classe.php";
-require_once dirname(__DIR__, 2). "/Core/Database.php";
+require_once dirname(__DIR__, 2) . "/Core/Database.php";
 
-class ClasseRepository {
-    public static function getAllClasse(){
-        $sql ="SELECT
+class ClasseRepository
+{
+    public static function getAllClasse()
+    {
+        $sql = "SELECT
                     c.id AS classe,
                     c.nom_niveau,
                     e.id AS etablissement,
@@ -15,7 +17,7 @@ class ClasseRepository {
         $datas = Database::query($sql, false);
 
         $resultats = [];
-        foreach($datas as $data){
+        foreach ($datas as $data) {
             $resultats[] = Classe::toEntity($data);
         }
 

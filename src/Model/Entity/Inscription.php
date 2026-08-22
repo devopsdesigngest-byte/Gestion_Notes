@@ -18,7 +18,8 @@ class Inscription {
     private StatutInscription $status;
     private Utilisateur $utilisateur;
 
-    public function __construct(?int $id, DateTime $date_inscription, Eleve $eleve, Classe $classe, AnneeScolaire $annee_scolaire, Utilisateur $utilisateur, StatutInscription $status = StatutInscription::EN_ATTENTE) {
+    public function __construct(?int $id, DateTime $date_inscription, Eleve $eleve, Classe $classe, AnneeScolaire $annee_scolaire, Utilisateur $utilisateur, StatutInscription $status = StatutInscription::EN_ATTENTE)
+    {
         $this->id = $id;
         $this->date_inscription = $date_inscription;
         $this->eleve = $eleve;
@@ -28,67 +29,82 @@ class Inscription {
         $this->utilisateur = $utilisateur;
     }
 
-    public function getId(): ?int {
+    public function getId(): ?int
+    {
         return $this->id;
     }
 
-    public function setId(int $id): void {
+    public function setId(int $id): void
+    {
         if ($id > 0) {
             $this->id = $id;
         }
     }
 
-    public function getDateInscription(): DateTime {
+    public function getDateInscription(): DateTime
+    {
         return $this->date_inscription;
     }
 
-    public function setDateInscription(DateTime $date_inscription): void {
+    public function setDateInscription(DateTime $date_inscription): void
+    {
         $this->date_inscription = $date_inscription;
     }
 
-    public function getEleve(): Eleve {
+    public function getEleve(): Eleve
+    {
         return $this->eleve;
     }
 
-    public function setEleve(Eleve $eleve): void {
+    public function setEleve(Eleve $eleve): void
+    {
         $this->eleve = $eleve;
     }
 
-    public function getClasse(): Classe {
+    public function getClasse(): Classe
+    {
         return $this->classe;
     }
 
-    public function setClasse(Classe $classe): void {
+    public function setClasse(Classe $classe): void
+    {
         $this->classe = $classe;
     }
 
-    public function getAnneeScolaire(): AnneeScolaire {
+    public function getAnneeScolaire(): AnneeScolaire
+    {
         return $this->annee_scolaire;
     }
 
-    public function setAnneeScolaire(AnneeScolaire $annee_scolaire): void {
+    public function setAnneeScolaire(AnneeScolaire $annee_scolaire): void
+    {
         $this->annee_scolaire = $annee_scolaire;
     }
 
-    public function getStatus(): StatutInscription {
+    public function getStatus(): StatutInscription
+    {
         return $this->status;
     }
 
-    public function setStatus(StatutInscription $status): void {
+    public function setStatus(StatutInscription $status): void
+    {
         $this->status = $status;
     }
 
-    public function getUtilisateur(): Utilisateur {
+    public function getUtilisateur(): Utilisateur
+    {
         return $this->utilisateur;
     }
 
-    public function setUtilisateur(Utilisateur $utilisateur): void {
+    public function setUtilisateur(Utilisateur $utilisateur): void
+    {
         $this->utilisateur = $utilisateur;
     }
 
-    public static function toEntity(stdClass $obj) : Inscription {
+    public static function toEntity(stdClass $obj): Inscription
+    {
         return new Inscription(
-            $obj->id,
+            $obj->inscription,
             new DateTime($obj->date_inscription),
             Eleve::toEntity($obj),
             Classe::toEntity($obj),
