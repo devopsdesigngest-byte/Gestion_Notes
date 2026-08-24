@@ -1,15 +1,20 @@
-<?php 
+<?php
 
-class Debug {
-    private function __construct(){} 
+class Debug
+{
+    private function __construct()
+    {
+    }
 
-    public static function dump (mixed $data) : void {
+    public static function dump(mixed $data): void
+    {
         echo "<pre>";
-            var_dump($data);
+        var_dump($data);
         echo "<pre>";
     }
 
-    public static function dd (mixed $data) : void {
+    public static function dd(mixed $data): void
+    {
         self::dump($data);
         die;
     }
