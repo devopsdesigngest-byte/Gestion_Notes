@@ -1,18 +1,19 @@
 <?php
-require_once dirname(__DIR__) . "/Entity/Responsable.php";
-
+namespace App\Model\Entity;
+use DateTime;
+use stdClass;
 class Eleve
 {
 
     private ?int $id;
-    private string $nom_complet;
-    private string $matricule;
-    private DateTime $dtaNaiss;
+    private ?string $nom_complet;
+    private ?string $matricule;
+    private ?DateTime $dtaNaiss;
     private Responsable $responsable;
 
     private array $inscriptions = [];
 
-    public function __construct(?int $id, string $nom_complet, string $matricule, Responsable $responsable, DateTime $dtaNaiss)
+    public function __construct(?int $id, ?string $nom_complet, ?string $matricule, Responsable $responsable, ?DateTime $dtaNaiss)
     {
         $this->id = $id;
         $this->nom_complet = $nom_complet;
@@ -20,66 +21,85 @@ class Eleve
         $this->responsable = $responsable;
         $this->dtaNaiss = $dtaNaiss;
         $this->inscriptions = [];
-    }
+    } 
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
 
-    public function setId(int $id): void
+    public function __call($method, $arguments)
     {
-        if ($id > 0) {
-            $this->id = $id;
+        if (str_starts_with($method, 'get')) {
+            $propriete = lcfirst(substr($method, 3));
+            $propriete = strtolower(
+                preg_replace('/([a-z])([A-Z])/', '$1_$2', $propriete)
+            );
+            return $this->$propriete;
+        }
+        if (str_starts_with($method, 'set')) {
+            $propriete = lcfirst(substr($method, 3));
+            $propriete = strtolower(
+                preg_replace('/([a-z])([A-Z])/', '$1_$2', $propriete)
+            );
+            $this->$propriete = $arguments[0];
+            return;
         }
     }
 
-    public function getNomComplet(): string
-    {
-        return $this->nom_complet;
-    }
+    // public function getId(): ?int
+    // {
+    //     return $this->id;
+    // }
 
-    public function setNomComplet(string $nom_complet): void
-    {
-        $this->nom_complet = $nom_complet;
-    }
+    // public function setId(?int $id): void
+    // {
+    //     if ($id > 0) {
+    //         $this->id = $id;
+    //     }
+    // }
 
-    public function getMatricule(): string
-    {
-        return $this->matricule;
-    }
+    // public function getNomComplet(): ?string
+    // {
+    //     return $this->nom_complet;
+    // }
 
-    public function setMatricule(string $matricule): void
-    {
-        $this->matricule = $matricule;
-    }
+    // public function setNomComplet(?string $nom_complet): void
+    // {
+    //     $this->nom_complet = $nom_complet;
+    // }
 
-    public function getResponsable(): Responsable
-    {
-        return $this->responsable;
-    }
+    // public function getMatricule(): ?string
+    // {
+    //     return $this->matricule;
+    // }
 
-    public function setResponsable(Responsable $responsable): void
-    {
-        $this->responsable = $responsable;
-    }
+    // public function setMatricule(?string $matricule): void
+    // {
+    //     $this->matricule = $matricule;
+    // }
 
-    public function getInscriptions(): array
-    {
-        return $this->inscriptions;
-    }
+    // public function getResponsable(): Responsable
+    // {
+    //     return $this->responsable;
+    // }
+
+    // public function setResponsable(Responsable $responsable): void
+    // {
+    //     $this->responsable = $responsable;
+    // }
+
+    // public function getInscriptions(): array
+    // {
+    //     return $this->inscriptions;
+    // }
 
 
-    public function getDtaNaiss(): DateTime
-    {
-        return $this->dtaNaiss;
-    }
+    // public function getDtaNaiss(): ?DateTime
+    // {
+    //     return $this->dtaNaiss;
+    // }
 
-    public function setDtaNaiss(DateTime $dtaNaiss): void
-    {
-        $this->dtaNaiss = $dtaNaiss;
-    }
-
+    // public function setDtaNaiss(?DateTime $dtaNaiss): void
+    // {
+    //     $this->dtaNaiss = $dtaNaiss;
+    // }
 
     public static function toEntity(stdClass $obj): self
     {

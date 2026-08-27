@@ -1,5 +1,5 @@
 <?php
-
+namespace App\Model\DTO;
 class PaginationDTO
 {
 

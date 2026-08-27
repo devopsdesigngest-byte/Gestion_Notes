@@ -6,8 +6,16 @@ class Controller
     public static function renderView(string $file, array $data = []): void
     {
         $viewData = $data;
-        require_once(PATHBASE . "/app/view/$file.html.php");
+        //  extract($data); // pas de extract
+        require_once(PATHBASE . "/src/Views/$file.html.php");
     }
+
+    // public static function renderViewObj(string $file, object $data): void
+    // {
+    //     $viewData = $data;
+
+    //     require_once PATHBASE . "/src/Views/$file.html.php";
+    // }
 
     public static function renderViewLayout(string $file, string $layout, array $data = []): void
     {

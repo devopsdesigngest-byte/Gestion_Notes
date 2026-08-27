@@ -1,153 +1,65 @@
 <?php
-
-require_once dirname(__DIR__) . "/Core/Debug.php";
-require_once dirname(__DIR__) . "/Model/Repository/InscriptionRepository.php";
-require_once dirname(__DIR__) . "/Model/Repository/ClasseRepository.php";
-require_once dirname(__DIR__) . "/Model/Repository/StatutRepository.php";
-
+namespace App\Controller;
+use App\Model\Repository\ClasseRepository as CL;
+use App\Model\Entity\StatutInscription as SI;
+use App\Model\Repository\EleveRepository as E;
+use App\Model\DTO\PaginationDTO as PDTO;
+use App\Model\DTO\InscriptionFilterDTO as IFDTO;
+use App\Core\Controller as CTR;
+use App\Core\Debug as DD;
+use App\Core\SessionManager as SM;
 class EleveController
 {
-    public static function ecole(): void
+    public static function lister(): void
     {
-        $page = max(1, (int) ($_GET['page'] ?? 1));
-        $search = $_GET['search'] ?? null;
 
-        $classeId = !empty($_GET['classe']) ? (int) $_GET['classe'] : null;
-        $statusFilter = !empty($_GET['status']) ? $_GET['status'] : null;
+        $classesSelectionner = $_GET['classe'] ?? '';
+        $classes = CL::getAllClasse();
 
-        $annee_debut = 2026; $annee_fin = 2027;
+        $status = SI::cases();
+        $statutSelectionne = $_GET['statut'] ?? '';
 
-        $data = InscriptionRepository::getAllInscriptionsAndEleves(
-            annee_debut: $annee_debut,
-            annee_fin: $annee_fin,
-            page: $page,
-            size: 5,
-            classeId: $classeId,
-            status: $statusFilter,
-            search: $search
-        );
+        // $classe = $_GET['classe'] ?? null;
+        // $statut = $_GET['statut'] ?? null;
+        // $recherche = $_GET['recherche'] ?? null;
+        // $page = $_GET['page'] ?? 1;
 
-        $eleves = $data['data'];
-        $pagination = $data['pagination'];
+        $classe = !empty($_GET['classe']) ? (int) $_GET['classe'] : null;
+        $statut = !empty($_GET['statut']) ? $_GET['statut'] : null;
+        $recherche = !empty($_GET['recherche']) ? $_GET['recherche'] : null;
+        $page = (int) ($_GET['page'] ?? 1);
 
-        $allClasse = ClasseRepository::getAllClasse();
-        $allStatus = StatutRepository::getAllStatut();
+        // $liste = E::getListe(5, $page, $classe, $statut, $recherche);
 
-        require_once dirname(__DIR__) . "/views/ecole.html.php";
+        $pagination = new PDTO($page, 5);
+        $filtre = new IFDTO($classe, $statut, $recherche);
+        $liste = E::getListe($pagination, $filtre);
+
+        SM::init_session();
+        if($_SESSION['utilisateur'] == null) {
+            SM::set_session('utilisateur', [
+                'nom' => 'me',
+                'prenom' => 'tiiii',
+                'role' => 'Directeur'
+            ]);
+            SM::set_session('annee', $liste['datas'][0]->getAnneeScolaire()->getAnnee());
+        }
+
+        $user = SM::get_session('utilisateur');
+        $annee = SM::get_session('annee');
+
+        // require_once(PATHBASE . "/src/Views/ecole.html.php");
+        CTR::renderView('ecole', [
+            'classes' => $classes,
+            'status' => $status,
+            'liste' => $liste,
+            'classesSelectionner' => $classe,
+            'statutSelectionne' => $statut,
+            'user' => $user,
+            'annee' => $annee
+        ]);
+        
+        
     }
 }
 
-// require_once dirname(__DIR__). "/Core/Debug.php";
-// require_once dirname(__DIR__). "/Model/Repository/InscriptionRepository.php";
-
-// class EleveController {
-//     public static function ecole() : void {
-//         $eleves = InscriptionRepository::getAllInscriptionsAndEleves(3);
-//         Debug::dd($eleves);
-//         require_once dirname(__DIR__). "/views/ecole.html.php";
-//     }
-// }
-
-
-
-
-
-
-
-
-require_once dirname(__DIR__) . "/Core/Debug.php";
-require_once dirname(__DIR__) . "/Model/Repository/InscriptionRepository.php";
-require_once dirname(__DIR__) . "/Model/Repository/ClasseRepository.php";
-require_once dirname(__DIR__) . "/Model/Repository/StatutRepository.php";
-
-class EleveController
-{
-    public static function ecole(): void
-    {
-        $page = max(1, (int) ($_GET['page'] ?? 1));
-        $search = $_GET['search'] ?? null;
-
-        $classeId = !empty($_GET['classe']) ? (int) $_GET['classe'] : null;
-        $statusFilter = !empty($_GET['status']) ? $_GET['status'] : null;
-
-        $annee_debut = 2026; $annee_fin = 2027;
-
-        $data = InscriptionRepository::getAllInscriptionsAndEleves(
-            annee_debut: $annee_debut,
-            annee_fin: $annee_fin,
-            page: $page,
-            size: 5,
-            classeId: $classeId,
-            status: $statusFilter,
-            search: $search
-        );
-
-        $eleves = $data['data'];
-        $pagination = $data['pagination'];
-
-        $allClasse = ClasseRepository::getAllClasse();
-        $allStatus = StatutRepository::getAllStatut();
-
-        require_once dirname(__DIR__) . "/views/ecole.html.php";
-    }
-}
-
-
-
-
-
-
-
-
-
-
-
-require_once dirname(__DIR__) . "/Core/Debug.php";
-require_once dirname(__DIR__) . "/Core/SessionManager.php";
-require_once dirname(__DIR__) . "/Model/Repository/InscriptionRepository.php";
-require_once dirname(__DIR__) . "/Model/Repository/ClasseRepository.php";
-require_once dirname(__DIR__) . "/Model/Repository/StatutRepository.php";
-require_once dirname(__DIR__) . "/Model/Repository/UtilisateurRepository.php";
-require_once dirname(__DIR__) . "/Model/DTO/PaginationDTO.php";
-require_once dirname(__DIR__) . "/Model/DTO/InscriptionFilterDTO.php";
-
-class EleveController
-{
-    private const UTILISATEUR_ID = 1;
-
-    public static function ecole(): void
-    {
-        SessionManager::init();
-
-        $page = max(1, (int) ($_GET['page'] ?? 1));
-        $search = $_GET['search'] ?? null;
-
-        $classeId = !empty($_GET['classe']) ? (int) $_GET['classe'] : null;
-        $statusFilter = !empty($_GET['status']) ? $_GET['status'] : null;
-
-        $annee_debut = SessionManager::get('annee_debut', 2026);
-        $annee_fin = SessionManager::get('annee_fin', 2027);
-        SessionManager::set('annee_debut', $annee_debut);
-        SessionManager::set('annee_fin', $annee_fin);
-
-        $pagination = new PaginationDTO(page: $page, size: 5);
-        $filter = new InscriptionFilterDTO(classeId: $classeId, status: $statusFilter, search: $search);
-
-        $data = InscriptionRepository::getAllInscriptionsAndEleves(
-            pagination: $pagination,
-            filter: $filter,
-            annee_debut: $annee_debut,
-            annee_fin: $annee_fin
-        );
-
-        $eleves = $data['data'];
-        $pagination = $data['pagination'];
-
-        $allClasse = ClasseRepository::getAllClasse();
-        $allStatus = StatutRepository::getAllStatut();
-
-        $utilisateurConnecte = UtilisateurRepository::findById(self::UTILISATEUR_ID);
-
-        require_once dirname(__DIR__) . "/views/ecole.html.php";
-    }
-}

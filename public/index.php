@@ -1,27 +1,10 @@
 <?php
 
-require_once dirname(__DIR__) . "/src/Core/Router.php";
+define('PATHBASE', dirname(__DIR__));
+define('WEB_ROUTE', 'http://localhost:8000/');
 
-Router::redirection();
+require_once dirname(__DIR__). "/vendor/autoload.php";
 
+use App\Core\Router as R;
 
-
-// require_once "SessionManager.php"; 
-// // $objet = new AuthController(); // Deja exec
-
-// require_once "database.php"; 
-// require_once "router.php"; 
-
-// $router = new router();
-
-// $router->executer();
-
-
-
-// define("PATHBASE", dirname(__DIR__));
-
-// require_once(PATHBASE . "/app/core/SessionManager.php");
-// init_session();
-
-// require_once(PATHBASE . "/app/config/database.php");
-// require_once(PATHBASE . "/app/core/router.php");
+R::versController();

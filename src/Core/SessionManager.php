@@ -1,5 +1,5 @@
 <?php
-// sessiondatededans
+namespace App\Core;
 class SessionManager
 {
     public static function init_session(): void

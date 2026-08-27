@@ -1,183 +1,293 @@
 <?php
 
-require_once dirname(__DIR__) . "/Core/Debug.php";
-require_once dirname(__DIR__) . "/Core/SessionManager.php";
-require_once dirname(__DIR__) . "/Core/Validator.php";
+namespace App\Controller;
 
-require_once dirname(__DIR__) . "/Model/DTO/InscriptionFormDTO.php";
-require_once dirname(__DIR__) . "/Model/Entity/DocumentType.php";
+use App\Model\Repository\ClasseRepository as CL;
+use App\Model\Repository\EtablissementRepository as ETA;
+use App\Model\Repository\InscriptionRepository as IR;
+use App\Model\InscriptionSave as IS;
 
-require_once dirname(__DIR__) . "/Model/Repository/InscriptionRepository.php";
-require_once dirname(__DIR__) . "/Model/Repository/ClasseRepository.php";
-require_once dirname(__DIR__) . "/Model/Repository/DocumentRepository.php";
-require_once dirname(__DIR__) . "/Model/Repository/BourseRepository.php";
+use App\Model\DTO\EleveDTO as EDTO;
+use App\Model\DTO\ClasseDTO as CDTO;
+use App\Model\DTO\BourseDTO as BDTO;
+use App\Model\DTO\ResponsableDTO as RDTO;
+use App\Model\DTO\DocumentDTO as DDTO;
+
+use App\Core\Controller as CTR;
+
+use App\Core\Validator as V;
+use App\Core\SessionManager as SM;
 
 class InscriptionController
 {
-    private const SESSION_DATA_KEY = 'inscription_data';
-    private const SESSION_STEP_KEY = 'inscription_step';
-    private const SESSION_DOCS_KEY = 'inscription_documents';
-
-    private const TMP_SUBDIR = '/public/uploads/tmp/';
-    private const FINAL_SUBDIR = '/public/uploads/documents/';
-
-    private const UTILISATEUR_ID = 3;
-    private const ANNEE_SCOLAIRE_ID = 3;
-
-    public static function Inscrire(): void
+    public static function inscription(): void
     {
-        SessionManager::init();
+        SM::init_session();
 
-        $step = SessionManager::get(self::SESSION_STEP_KEY, 1);
-        $dto = InscriptionFormDTO::fromArray(SessionManager::get(self::SESSION_DATA_KEY, []));
-        $uploadedDocuments = SessionManager::get(self::SESSION_DOCS_KEY, []);
+        $etape = SM::get_session('etape', 1);
+
+        $eleve = SM::get_session('eleve');
+        $classe = SM::get_session('classe');
+        $responsable = SM::get_session('responsable');
+        $bourse = SM::get_session('bourse');
+        $document = SM::get_session('document');
+
+        $tableau = [
+            1 => 'step1',
+            2 => 'step2',
+            3 => 'step3',
+            4 => 'step4'
+        ];
+
+        $active = $tableau[$etape];
+        $classesSelectionner = $_GET['classe'] ?? '';
+        $classes = CL::getAllClasse();
+
         $errors = [];
-        $success = false;
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $dto = $dto->withMergedData($_POST);
-            $uploadedDocuments = self::stageUploadedFiles($uploadedDocuments);
 
-            $action = $_POST['action'] ?? null;
-            $errors = Validator::validateStep($step, $dto);
+            $action = $_POST['action'] ?? '';
 
-            if ($errors === []) {
-                [$step, $success, $saveError] = self::handleAction($action, $step, $dto, $uploadedDocuments);
+            if ($action === 'suivant') {
 
-                if ($saveError !== null) {
-                    $errors[] = $saveError;
+                switch ($etape) {
+
+                    case 1:
+
+                        $prenom = V::clean($_POST['prenom'] ?? '');
+                        $nom = V::clean($_POST['nom'] ?? '');
+                        $sexe = V::clean($_POST['sexe'] ?? '');
+                        $datNaiss = V::clean($_POST['datNaiss'] ?? '');
+                        $lieuNaiss = V::clean($_POST['lieuNaiss'] ?? '');
+
+                        $etablissement = V::clean($_POST['etablissement'] ?? '');
+                        $niveau = V::clean($_POST['niveau'] ?? '');
+                        $classe = V::clean($_POST['classe'] ?? '');
+
+                        V::required($prenom, 'prenom', $errors);
+                        V::required($nom, 'nom', $errors);
+                        V::required($sexe, 'sexe', $errors);
+                        V::required($datNaiss, 'datNaiss', $errors);
+                        V::required($lieuNaiss, 'lieuNaiss', $errors);
+
+                        V::required($etablissement, 'etablissement', $errors);
+                        V::required($niveau, 'niveau', $errors);
+
+                        if (empty($errors)) {
+
+                            $eleve = new EDTO($prenom, $nom, $sexe, $datNaiss, $lieuNaiss);
+
+                            $classeDTO = new CDTO(
+                                $etablissement,
+                                $niveau,
+                                $classe
+                            );
+
+                            SM::set_session('eleve', $eleve);
+                            SM::set_session('classe', $classeDTO);
+                            SM::set_session('etape', 2);
+                        }
+
+                        break;
+
+                    case 2:
+
+                        $nomresponsable = V::clean($_POST['nomresponsable'] ?? '');
+                        $telephone = V::clean($_POST['telephone'] ?? '');
+                        $email = V::clean($_POST['email'] ?? '');
+                        $adresse = V::clean($_POST['adresse'] ?? '');
+                        $bourse = V::clean($_POST['bourse'] ?? '');
+
+                        V::required(
+                            $nomresponsable,
+                            'nomresponsable',
+                            $errors
+                        );
+
+                        V::required(
+                            $telephone,
+                            'telephone',
+                            $errors
+                        );
+
+                        V::email(
+                            $email,
+                            'email',
+                            $errors,
+                            false
+                        );
+
+                        V::required(
+                            $bourse,
+                            'bourse',
+                            $errors
+                        );
+
+                        if (empty($errors)) {
+
+                            $responsable = new RDTO(
+                                $nomresponsable,
+                                $telephone,
+                                $email,
+                                $adresse
+                            );
+
+                            $bourseDTO = new BDTO($bourse);
+
+                            SM::set_session(
+                                'responsable',
+                                $responsable
+                            );
+
+                            SM::set_session(
+                                'bourse',
+                                $bourseDTO
+                            );
+
+                            SM::set_session('etape', 3);
+                        }
+
+                        break;
+
+                    case 3:
+
+                        $extrait = $_FILES['extrait_naissance'] ?? [];
+                        $certificat = $_FILES['certificat_medical'] ?? [];
+                        $bulletin = $_FILES['bulletin'] ?? [];
+                        $photo = $_FILES['photo_identite'] ?? [];
+
+                        V::required(
+                            $extrait['name'] ?? '',
+                            'extrait_naissance',
+                            $errors
+                        );
+
+                        V::required(
+                            $certificat['name'] ?? '',
+                            'certificat_medical',
+                            $errors
+                        );
+
+                        V::required(
+                            $bulletin['name'] ?? '',
+                            'bulletin',
+                            $errors
+                        );
+
+                        V::required(
+                            $photo['name'] ?? '',
+                            'photo_identite',
+                            $errors
+                        );
+
+                        if (empty($errors)) {
+
+                            $dossier = PATHBASE . '/public/uploads/documents/';
+
+                            if (!is_dir($dossier)) {
+                                mkdir($dossier, 0777, true);
+                            }
+
+                            $nomExtrait = uniqid() . '_' . basename($extrait['name']);
+                            $nomCertificat = uniqid() . '_' . basename($certificat['name']);
+                            $nomBulletin = uniqid() . '_' . basename($bulletin['name']);
+                            $nomPhoto = uniqid() . '_' . basename($photo['name']);
+
+                            move_uploaded_file(
+                                $extrait['tmp_name'],
+                                $dossier . $nomExtrait
+                            );
+
+                            move_uploaded_file(
+                                $certificat['tmp_name'],
+                                $dossier . $nomCertificat
+                            );
+
+                            move_uploaded_file(
+                                $bulletin['tmp_name'],
+                                $dossier . $nomBulletin
+                            );
+
+                            move_uploaded_file(
+                                $photo['tmp_name'],
+                                $dossier . $nomPhoto
+                            );
+
+                            $document = new DDTO(
+                                $nomExtrait,
+                                $nomCertificat,
+                                $nomBulletin,
+                                $nomPhoto
+                            );
+
+                            SM::set_session(
+                                'document',
+                                $document
+                            );
+
+                            SM::set_session(
+                                'etape',
+                                4
+                            );
+                        }
+
+                        break;
+
+                    case 4:
+
+                        IR::saveInscription(
+                            $eleve,
+                            $classe,
+                            $responsable,
+                            $bourse,
+                            $document
+                        );
+
+                        break;
+                }
+            } elseif ($action === 'precedent') {
+
+                if ($etape > 1) {
+                    SM::set_session('etape', $etape - 1);
                 }
             }
 
-            SessionManager::set(self::SESSION_DATA_KEY, $dto->toArray());
-            SessionManager::set(self::SESSION_STEP_KEY, $step);
-            SessionManager::set(self::SESSION_DOCS_KEY, $uploadedDocuments);
+            $etape = SM::get_session('etape', 1);
+            $active = $tableau[$etape];
         }
 
-        $classes = ClasseRepository::getAllClasse();
-        $etablissements = self::extractEtablissements($classes);
-        $documentTypes = DocumentType::cases();
+        $errorMessage = implode('<br>', $errors);
 
-        require_once dirname(__DIR__) . "/views/inscription.html.php";
+        // require_once PATHBASE . "/src/Views/inscription.html.php";
+        CTR::renderView('inscription', [
+            'etape' => $etape,
+            'active' => $active,
+            'classes' => $classes,
+            'classesSelectionner' => $classesSelectionner,
+            'errors' => $errors,
+            'errorMessage' => $errorMessage,
+            'eleve' => $eleve,
+            'classe' => $classe,
+            'responsable' => $responsable,
+            'bourse' => $bourse,
+            'document' => $document
+        ]);
 
-        if ($success) {
-            SessionManager::remove(self::SESSION_DATA_KEY);
-            SessionManager::remove(self::SESSION_STEP_KEY);
-            SessionManager::remove(self::SESSION_DOCS_KEY);
-        }
-    }
+        // $viewModel = new InscriptionSave(
+        //     $etape,
+        //     $active,
+        //     $classes,
+        //     $classesSelectionner,
+        //     $errors,
+        //     $errorMessage,
+        //     $eleve,
+        //     $classe,
+        //     $responsable,
+        //     $bourse,
+        //     $document
+        // );
 
-    private static function handleAction(?string $action, int $step, InscriptionFormDTO $dto, array $uploadedDocuments): array
-    {
-        if ($action === 'prev') {
-            return [max(1, $step - 1), false, null];
-        }
-
-        if ($action === 'save') {
-            [$success, $saveError] = self::finaliser($dto, $uploadedDocuments);
-
-            return [$step, $success, $saveError];
-        }
-
-        return [min(4, $step + 1), false, null];
-    }
-
-    private static function stageUploadedFiles(array $uploadedDocuments): array
-    {
-        $tmpDir = dirname(__DIR__, 2) . self::TMP_SUBDIR . session_id() . '/';
-
-        foreach (DocumentType::cases() as $type) {
-            $field = $type->fieldName();
-            $file = $_FILES[$field] ?? null;
-
-            if (!$file || $file['error'] !== UPLOAD_ERR_OK) {
-                continue;
-            }
-
-            if (!is_dir($tmpDir)) {
-                mkdir($tmpDir, 0775, true);
-            }
-
-            $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
-            $nomFichier = $type->value . '_' . uniqid() . '.' . $extension;
-            $destination = $tmpDir . $nomFichier;
-
-            if (move_uploaded_file($file['tmp_name'], $destination)) {
-                $uploadedDocuments[$field] = [
-                    'chemin' => $destination,
-                    'nom_original' => $file['name'],
-                ];
-            }
-        }
-
-        return $uploadedDocuments;
-    }
-
-    private static function finaliser(InscriptionFormDTO $dto, array $uploadedDocuments): array
-    {
-        $movedFiles = [];
-
-        try {
-            Database::beginTransaction();
-
-            $inscriptionId = InscriptionRepository::save($dto, self::UTILISATEUR_ID, self::ANNEE_SCOLAIRE_ID);
-
-            if ($dto->hasBourse()) {
-                BourseRepository::save($inscriptionId, $dto->bourse);
-            }
-
-            $finalDir = dirname(__DIR__, 2) . self::FINAL_SUBDIR;
-
-            if (!is_dir($finalDir)) {
-                mkdir($finalDir, 0775, true);
-            }
-
-            foreach (DocumentType::cases() as $type) {
-                $staged = $uploadedDocuments[$type->fieldName()] ?? null;
-
-                if (!$staged) {
-                    continue;
-                }
-
-                $nomFinal = $inscriptionId . '_' . $type->value . '_' . basename($staged['chemin']);
-                $destinationFinale = $finalDir . $nomFinal;
-
-                if (!rename($staged['chemin'], $destinationFinale)) {
-                    throw new RuntimeException("Impossible d'enregistrer le document \"{$type->label()}\".");
-                }
-                $movedFiles[$destinationFinale] = $staged['chemin'];
-
-                DocumentRepository::save($inscriptionId, $type, $staged['nom_original'], self::FINAL_SUBDIR . $nomFinal);
-            }
-
-            Database::commit();
-
-            return [true, null];
-        } catch (Throwable $e) {
-            Database::rollBack();
-            self::restoreMovedFiles($movedFiles);
-
-            return [false, "L'enregistrement du dossier a échoué, aucune donnée n'a été conservée. Merci de réessayer."];
-        }
-    }
-    private static function restoreMovedFiles(array $movedFiles): void
-    {
-        foreach ($movedFiles as $destinationFinale => $cheminOrigine) {
-            if (is_file($destinationFinale)) {
-                rename($destinationFinale, $cheminOrigine);
-            }
-        }
-    }
-
-    private static function extractEtablissements(array $classes): array
-    {
-        $etablissements = [];
-
-        foreach ($classes as $classe) {
-            $etablissement = $classe->getEtablissement();
-            $etablissements[$etablissement->getId()] = $etablissement;
-        }
-
-        return $etablissements;
+        // IS::renderViewObj('inscription', $viewModel);
     }
 }

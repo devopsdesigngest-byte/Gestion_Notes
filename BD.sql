@@ -1,36 +1,37 @@
-⚠️ Remarque : les tables statuts et status coexistent avec des rôles très proches — probablement deux tentatives concurrentes non nettoyées. Les ALTER TABLE annee_scolaires add/drop column estActif puis l'UPDATE sur cette même colonne juste après le DROP sont contradictoires tels quels (la colonne n'existe plus au moment de l'UPDATE).
+-- =========================================================
+-- 1. TYPES
+-- =========================================================
 
-sql
+CREATE TYPE statut_inscription AS ENUM (
+    'EN ATTENTE',
+    'INSCRIT',
+    'NON AFFECTE'
+);
+
+
+
+-- =========================================================
+-- 2. TABLES PRINCIPALES
+-- =========================================================
+
 CREATE TABLE IF NOT EXISTS roles (
     id SERIAL PRIMARY KEY,
     libelle VARCHAR(100) NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS statuts (
-    id SERIAL PRIMARY KEY,
-    nom VARCHAR(50) NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS status (
-    id SERIAL PRIMARY KEY,
-    libelle VARCHAR(50)
-);
 
 CREATE TABLE IF NOT EXISTS annee_scolaires (
     id SERIAL PRIMARY KEY,
-    annee_debut INT NOT NULL,
-    annee_fin INT NOT NULL
+    annee VARCHAR(50) NOT NULL,
+    estActif int
 );
-ALTER table annee_scolaires add column estActif int;
-ALTER table annee_scolaires drop column estActif ;
-UPDATE annee_scolaires
-SET estActif = 1
-WHERE id = 3;
+
 
 CREATE TABLE IF NOT EXISTS etablissements (
     id SERIAL PRIMARY KEY,
     nom VARCHAR(50) NOT NULL
 );
+
 
 CREATE TABLE IF NOT EXISTS responsables (
     id SERIAL PRIMARY KEY,
@@ -39,6 +40,11 @@ CREATE TABLE IF NOT EXISTS responsables (
     numero VARCHAR(50) NOT NULL,
     adresse VARCHAR(50) NOT NULL
 );
+
+
+-- =========================================================
+-- 3. TABLES AVEC CLÉS ÉTRANGÈRES
+-- =========================================================
 
 CREATE TABLE IF NOT EXISTS utilisateurs (
     id SERIAL PRIMARY KEY,
@@ -49,11 +55,15 @@ CREATE TABLE IF NOT EXISTS utilisateurs (
     role_id INT NOT NULL REFERENCES roles(id)
 );
 
+
 CREATE TABLE IF NOT EXISTS classes (
     id SERIAL PRIMARY KEY,
     nom_niveau VARCHAR(50) NOT NULL,
     etablissement_id INT NOT NULL REFERENCES etablissements(id)
 );
+
+SELECT c.id AS classe, c.nom_niveau FROM classes c;
+
 
 CREATE TABLE IF NOT EXISTS eleves (
     id SERIAL PRIMARY KEY,
@@ -63,11 +73,7 @@ CREATE TABLE IF NOT EXISTS eleves (
     dtaNaiss DATE NOT NULL
 );
 
-CREATE TYPE statut_inscription AS ENUM (
-    'EN ATTENTE',
-    'INSCRIT',
-    'NON AFFECTE'
-);
+
 CREATE TABLE IF NOT EXISTS inscriptions (
     id SERIAL PRIMARY KEY,
     date_inscription DATE NOT NULL DEFAULT CURRENT_DATE,
@@ -78,10 +84,13 @@ CREATE TABLE IF NOT EXISTS inscriptions (
     utilisateur_id INT NOT NULL REFERENCES utilisateurs(id)
 );
 
+
 CREATE TABLE IF NOT EXISTS status_transfert (
     id SERIAL PRIMARY KEY,
-    nom VARCHAR(20) NOT NULL CHECK (nom IN ('entrant', 'sortant'))
+    nom VARCHAR(20) NOT NULL
+        CHECK (nom IN ('entrant', 'sortant'))
 );
+
 
 CREATE TABLE IF NOT EXISTS transferts (
     id SERIAL PRIMARY KEY,
@@ -89,40 +98,45 @@ CREATE TABLE IF NOT EXISTS transferts (
     status_transfert_id INT NOT NULL REFERENCES status_transfert(id)
 );
 
-Données de référence :
 
-sql
-INSERT INTO roles (libelle) VALUES
-('ADMINISTRATEUR'),
-('ENSEIGNANT'),
-('SECRETAIRE');
+-- =========================================================
+-- 4. DONNÉES DE RÉFÉRENCE
+-- =========================================================
 
-INSERT INTO statuts (nom) VALUES
-('ACTIF'),
-('INACTIF'),
-('SUSPENDU');
+INSERT INTO roles (libelle)
+VALUES
+    ('ADMINISTRATEUR'),
+    ('ENSEIGNANT'),
+    ('SECRETAIRE');
 
-INSERT INTO status (libelle) VALUES
-('ACTIF'),
-('INACTIF'),
-('EN ATTENTE');
 
-INSERT INTO annee_scolaires (annee_debut, annee_fin) VALUES
-(2024, 2025),
-(2025, 2026),
-(2026, 2027);
+INSERT INTO annee_scolaires (annee, estActif)
+VALUES
+    ('2024-2025', 0),
+    ('2025-2026', 0),
+    ('2026-2027', 1);
 
-INSERT INTO etablissements (nom) VALUES
-('Lycée Moderne de Dakar'),
-('Collège Excellence'),
-('Ecole Internationale de Dakar');
 
-INSERT INTO responsables (prenom, nom, numero, adresse) VALUES
-('Awa', 'DIOP', '771234567', 'Dakar'),
-('Mamadou', 'FALL', '772345678', 'Pikine'),
-('Fatou', 'BA', '773456789', 'Guediawaye'),
-('Ibrahima', 'DIOUF', '774567890', 'Parcelles Assainies'),
-('Mariama', 'NDIAYE', '775678901', 'Rufisque');
+INSERT INTO etablissements (nom)
+VALUES
+    ('Lycée Moderne de Dakar'),
+    ('Collège Excellence'),
+    ('Ecole Internationale de Dakar');
+
+
+INSERT INTO responsables (
+    prenom,
+    nom,
+    numero,
+    adresse
+)
+VALUES
+    ('Awa', 'DIOP', '771234567', 'Dakar'),
+    ('Mamadou', 'FALL', '772345678', 'Pikine'),
+    ('Fatou', 'BA', '773456789', 'Guediawaye'),
+    ('Ibrahima', 'DIOUF', '774567890', 'Parcelles Assainies'),
+    ('Mariama', 'NDIAYE', '775678901', 'Rufisque');
+
 
 INSERT INTO utilisateurs (
     nom,
@@ -130,39 +144,51 @@ INSERT INTO utilisateurs (
     email,
     mot_de_passe,
     role_id
-) VALUES
-('DIOP', 'Moussa', 'moussa.diop@gmail.com', '123456', 1),
-('FALL', 'Fatou', 'fatou.fall@gmail.com', '123456', 2),
-('BA', 'Amadou', 'amadou.ba@gmail.com', '123456', 3);
+)
+VALUES
+    ('DIOP', 'Moussa', 'moussa.diop@gmail.com', '123456', 1),
+    ('FALL', 'Fatou', 'fatou.fall@gmail.com', '123456', 2),
+    ('BA', 'Amadou', 'amadou.ba@gmail.com', '123456', 3);
 
-INSERT INTO classes (nom_niveau, etablissement_id) VALUES
-('6EME', 1),
-('5EME', 1),
-('4EME', 1),
-('3EME', 1),
-('SECONDE', 2),
-('PREMIERE', 2),
-('TERMINALE', 2);
+
+INSERT INTO classes (
+    nom_niveau,
+    etablissement_id
+)
+VALUES
+    ('6EME', 1),
+    ('5EME', 1),
+    ('4EME', 1),
+    ('3EME', 1),
+    ('SECONDE', 2),
+    ('PREMIERE', 2),
+    ('TERMINALE', 2);
+
 
 INSERT INTO eleves (
     nom_complet,
     matricule,
     responsable_id,
     dtaNaiss
-) VALUES
-('DIOP Cheikh', 'MAT001', 1, '2012-05-14'),
-('FALL Aissatou', 'MAT002', 2, '2011-08-20'),
-('BA Abdoulaye', 'MAT003', 3, '2010-03-12'),
-('DIOUF Mariama', 'MAT004', 4, '2009-11-25'),
-('NDIAYE Ousmane', 'MAT005', 5, '2008-07-18');
+)
+VALUES
+    ('DIOP Cheikh', 'MAT001', 1, '2012-05-14'),
+    ('FALL Aissatou', 'MAT002', 2, '2011-08-20'),
+    ('BA Abdoulaye', 'MAT003', 3, '2010-03-12'),
+    ('DIOUF Mariama', 'MAT004', 4, '2009-11-25'),
+    ('NDIAYE Ousmane', 'MAT005', 5, '2008-07-18');
 
-INSERT INTO status_transfert (nom) VALUES
-('entrant'),
-('sortant');
 
-Inscriptions (avec une ligne insérée deux fois de suite à l'identique) et transferts :
+INSERT INTO status_transfert (nom)
+VALUES
+    ('entrant'),
+    ('sortant');
 
-sql
+
+-- =========================================================
+-- 5. INSCRIPTIONS
+-- =========================================================
+
 INSERT INTO inscriptions (
     date_inscription,
     status,
@@ -170,25 +196,18 @@ INSERT INTO inscriptions (
     classe_id,
     annee_scolaire_id,
     utilisateur_id
-) VALUES
-('2026-08-10', 'INSCRIT', 1, 1, 3, 3),
-('2026-08-11', 'INSCRIT', 2, 2, 3, 3),
-('2026-08-12', 'EN ATTENTE', 3, 3, 3, 3),
-('2026-08-13', 'INSCRIT', 4, 4, 3, 3),
-('2026-08-14', 'NON AFFECTE', 5, 5, 3, 3),
-('2026-08-14', 'NON AFFECTE', 5, 5, 3, 3);
+)
+VALUES
+    ('2026-08-10', 'INSCRIT', 1, 1, 3, 3),
+    ('2026-08-11', 'INSCRIT', 2, 2, 3, 3),
+    ('2026-08-12', 'EN ATTENTE', 3, 3, 3, 3),
+    ('2026-08-13', 'INSCRIT', 4, 4, 3, 3),
+    ('2026-08-14', 'NON AFFECTE', 5, 5, 3, 3),
+    ('2026-08-14', 'NON AFFECTE', 5, 5, 3, 3);
 
-INSERT INTO transferts (
-    insc_id,
-    status_transfert_id
-) VALUES
-(1, 1),
-(2, 2),
-(4, 1);
 
-Trois insertions supplémentaires d'inscriptions, ajoutées séparément (tests) :
+-- Test supplémentaire 1
 
-sql
 INSERT INTO inscriptions (
     date_inscription,
     status,
@@ -196,7 +215,8 @@ INSERT INTO inscriptions (
     classe_id,
     annee_scolaire_id,
     utilisateur_id
-) VALUES (
+)
+VALUES (
     CURRENT_DATE,
     'INSCRIT',
     5,
@@ -205,21 +225,8 @@ INSERT INTO inscriptions (
     3
 );
 
-INSERT INTO inscriptions (
-    date_inscription,
-    status,
-    eleve_id,
-    classe_id,
-    annee_scolaire_id,
-    utilisateur_id
-) VALUES (
-    '2025-09-10',
-    'INSCRIT',
-    3,
-    3,
-    2,
-    3
-);
+
+-- Test supplémentaire 2
 
 INSERT INTO inscriptions (
     date_inscription,
@@ -228,7 +235,28 @@ INSERT INTO inscriptions (
     classe_id,
     annee_scolaire_id,
     utilisateur_id
-) VALUES (
+)
+VALUES (
+    '2025-09-10',
+    'INSCRIT',
+    3,
+    3,
+    2,
+    3
+);
+
+
+-- Test supplémentaire 3
+
+INSERT INTO inscriptions (
+    date_inscription,
+    status,
+    eleve_id,
+    classe_id,
+    annee_scolaire_id,
+    utilisateur_id
+)
+VALUES (
     CURRENT_DATE,
     'INSCRIT',
     3,
@@ -236,6 +264,522 @@ INSERT INTO inscriptions (
     3,
     3
 );
+
+
+-- =========================================================
+-- 6. TRANSFERTS
+-- =========================================================
+
+INSERT INTO transferts (
+    insc_id,
+    status_transfert_id
+)
+VALUES
+    (1, 1),
+    (2, 2),
+    (4, 1);
+
+
+
+
+SELECT a.annee,
+       u.nom as nomutilisateur, u.prenom as prenomutilisateur,
+       rl.libelle, 
+       e.nom_complet, e.dtaNaiss, e.matricule, 
+       c.nom_niveau,
+       et.nom as nometablissement,
+       r.prenom as prenomresponsable, r.nom as nomresponsable, r.numero,
+       i.status
+
+FROM inscriptions i 
+
+INNER JOIN eleves e 
+ON i.eleve_id = e.id
+
+INNER JOIN classes c 
+ON i.classe_id = c.id
+
+INNER JOIN etablissements et 
+ON c.etablissement_id = et.id
+
+INNER JOIN responsables r 
+ON e.responsable_id = r.id
+
+INNER JOIN annee_scolaires a 
+ON a.id = i.annee_scolaire_id
+
+INNER JOIN utilisateurs u 
+ON i.utilisateur_id = u.id
+
+INNER JOIN roles rl 
+ON u.role_id = rl.id
+where a.estActif = :anneeactif
+
+AND (:classe IS NULL OR c.id = :classe)
+
+AND (:statut IS NULL OR i.status = :statut)
+
+AND (
+    :recherche IS NULL
+    OR e.nom_complet ILIKE '%' || :recherche || '%'
+    OR e.matricule ILIKE '%' || :recherche || '%'
+    OR r.nom ILIKE '%' || :recherche || '%'
+    OR r.prenom ILIKE '%' || :recherche || '%'
+)
+;
+
+
+
+
+
+
+
+CREATE TABLE IF NOT EXISTS documents (
+    id SERIAL PRIMARY KEY,
+
+    inscription_id INT NOT NULL
+        REFERENCES inscriptions(id)
+        ON DELETE CASCADE,
+
+    type_document VARCHAR(50) NOT NULL,
+
+    nom_fichier VARCHAR(255) NOT NULL,
+
+    chemin_fichier VARCHAR(255) NOT NULL,
+
+    UNIQUE (inscription_id, type_document)
+);
+
+CREATE TABLE bourses (
+    id SERIAL PRIMARY KEY,
+    montant NUMERIC(12,2) NOT NULL DEFAULT 0,
+    inscription_id INT NOT NULL UNIQUE REFERENCES inscriptions(id) ON DELETE CASCADE,
+    CHECK (montant >= 0)
+);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-- =========================================================
+-- BASE DE DONNÉES : GESTION DES NOTES / INSCRIPTIONS
+-- PostgreSQL
+-- =========================================================
+
+
+-- =========================================================
+-- 1. TYPES
+-- =========================================================
+
+DROP TYPE IF EXISTS statut_inscription CASCADE;
+
+CREATE TYPE statut_inscription AS ENUM (
+    'EN ATTENTE',
+    'INSCRIT',
+    'NON AFFECTE'
+);
+
+
+-- =========================================================
+-- 2. TABLES
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS roles (
+    id SERIAL PRIMARY KEY,
+    libelle VARCHAR(100) NOT NULL UNIQUE
+);
+
+
+CREATE TABLE IF NOT EXISTS annee_scolaires (
+    id SERIAL PRIMARY KEY,
+    annee_debut INT NOT NULL,
+    annee_fin INT NOT NULL,
+    est_actif BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+
+CREATE TABLE IF NOT EXISTS etablissements (
+    id SERIAL PRIMARY KEY,
+    nom VARCHAR(50) NOT NULL
+);
+
+
+CREATE TABLE IF NOT EXISTS responsables (
+    id SERIAL PRIMARY KEY,
+    prenom VARCHAR(50) NOT NULL,
+    nom VARCHAR(50),
+    numero VARCHAR(50) NOT NULL,
+    adresse VARCHAR(50) NOT NULL
+);
+
+
+CREATE TABLE IF NOT EXISTS utilisateurs (
+    id SERIAL PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    prenom VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    mot_de_passe VARCHAR(255) NOT NULL,
+    role_id INT NOT NULL REFERENCES roles(id)
+);
+
+
+CREATE TABLE IF NOT EXISTS classes (
+    id SERIAL PRIMARY KEY,
+    nom_niveau VARCHAR(50) NOT NULL,
+    etablissement_id INT NOT NULL REFERENCES etablissements(id)
+);
+
+
+CREATE TABLE IF NOT EXISTS eleves (
+    id SERIAL PRIMARY KEY,
+    nom_complet VARCHAR(100) NOT NULL,
+    matricule VARCHAR(50) UNIQUE NOT NULL,
+    responsable_id INT NOT NULL REFERENCES responsables(id),
+    date_naissance DATE NOT NULL
+);
+
+
+CREATE TABLE IF NOT EXISTS inscriptions (
+    id SERIAL PRIMARY KEY,
+    date_inscription DATE NOT NULL DEFAULT CURRENT_DATE,
+    status statut_inscription NOT NULL,
+    eleve_id INT NOT NULL REFERENCES eleves(id),
+    classe_id INT NOT NULL REFERENCES classes(id),
+    annee_scolaire_id INT NOT NULL REFERENCES annee_scolaires(id),
+    utilisateur_id INT NOT NULL REFERENCES utilisateurs(id)
+);
+
+
+CREATE TABLE IF NOT EXISTS status_transfert (
+    id SERIAL PRIMARY KEY,
+    nom VARCHAR(20) NOT NULL
+        CHECK (nom IN ('entrant', 'sortant'))
+);
+
+
+CREATE TABLE IF NOT EXISTS transferts (
+    id SERIAL PRIMARY KEY,
+    insc_id INT NOT NULL REFERENCES inscriptions(id),
+    status_transfert_id INT NOT NULL REFERENCES status_transfert(id)
+);
+
+
+-- =========================================================
+-- 3. DONNÉES DE RÉFÉRENCE
+-- =========================================================
+
+INSERT INTO roles (libelle)
+VALUES
+    ('ADMINISTRATEUR'),
+    ('ENSEIGNANT'),
+    ('SECRETAIRE')
+ON CONFLICT (libelle) DO NOTHING;
+
+
+INSERT INTO annee_scolaires (
+    annee_debut,
+    annee_fin,
+    est_actif
+)
+VALUES
+    (2024, 2025, FALSE),
+    (2025, 2026, FALSE),
+    (2026, 2027, TRUE);
+
+
+INSERT INTO etablissements (nom)
+VALUES
+    ('Lycée Moderne de Dakar'),
+    ('Collège Excellence'),
+    ('Ecole Internationale de Dakar');
+
+
+INSERT INTO responsables (
+    prenom,
+    nom,
+    numero,
+    adresse
+)
+VALUES
+    ('Awa', 'DIOP', '771234567', 'Dakar'),
+    ('Mamadou', 'FALL', '772345678', 'Pikine'),
+    ('Fatou', 'BA', '773456789', 'Guediawaye'),
+    ('Ibrahima', 'DIOUF', '774567890', 'Parcelles Assainies'),
+    ('Mariama', 'NDIAYE', '775678901', 'Rufisque');
+
+
+INSERT INTO utilisateurs (
+    nom,
+    prenom,
+    email,
+    mot_de_passe,
+    role_id
+)
+VALUES
+    ('DIOP', 'Moussa', 'moussa.diop@gmail.com', '123456', 1),
+    ('FALL', 'Fatou', 'fatou.fall@gmail.com', '123456', 2),
+    ('BA', 'Amadou', 'amadou.ba@gmail.com', '123456', 3);
+
+
+INSERT INTO classes (
+    nom_niveau,
+    etablissement_id
+)
+VALUES
+    ('6EME', 1),
+    ('5EME', 1),
+    ('4EME', 1),
+    ('3EME', 1),
+    ('SECONDE', 2),
+    ('PREMIERE', 2),
+    ('TERMINALE', 2);
+
+
+INSERT INTO eleves (
+    nom_complet,
+    matricule,
+    responsable_id,
+    date_naissance
+)
+VALUES
+    ('DIOP Cheikh', 'MAT001', 1, '2012-05-14'),
+    ('FALL Aissatou', 'MAT002', 2, '2011-08-20'),
+    ('BA Abdoulaye', 'MAT003', 3, '2010-03-12'),
+    ('DIOUF Mariama', 'MAT004', 4, '2009-11-25'),
+    ('NDIAYE Ousmane', 'MAT005', 5, '2008-07-18');
+
+
+INSERT INTO status_transfert (nom)
+VALUES
+    ('entrant'),
+    ('sortant');
+
+
+-- =========================================================
+-- 4. INSCRIPTIONS
+-- =========================================================
+
+INSERT INTO inscriptions (
+    date_inscription,
+    status,
+    eleve_id,
+    classe_id,
+    annee_scolaire_id,
+    utilisateur_id
+)
+VALUES
+    ('2026-08-10', 'INSCRIT', 1, 1, 3, 3),
+    ('2026-08-11', 'INSCRIT', 2, 2, 3, 3),
+    ('2026-08-12', 'EN ATTENTE', 3, 3, 3, 3),
+    ('2026-08-13', 'INSCRIT', 4, 4, 3, 3),
+    ('2026-08-14', 'NON AFFECTE', 5, 5, 3, 3);
+
+
+-- =========================================================
+-- 5. TESTS D'INSCRIPTIONS SUPPLÉMENTAIRES
+-- =========================================================
+
+INSERT INTO inscriptions (
+    date_inscription,
+    status,
+    eleve_id,
+    classe_id,
+    annee_scolaire_id,
+    utilisateur_id
+)
+VALUES (
+    CURRENT_DATE,
+    'INSCRIT',
+    5,
+    7,
+    3,
+    3
+);
+
+
+INSERT INTO inscriptions (
+    date_inscription,
+    status,
+    eleve_id,
+    classe_id,
+    annee_scolaire_id,
+    utilisateur_id
+)
+VALUES (
+    '2025-09-10',
+    'INSCRIT',
+    3,
+    3,
+    2,
+    3
+);
+
+
+INSERT INTO inscriptions (
+    date_inscription,
+    status,
+    eleve_id,
+    classe_id,
+    annee_scolaire_id,
+    utilisateur_id
+)
+VALUES (
+    CURRENT_DATE,
+    'INSCRIT',
+    3,
+    4,
+    3,
+    3
+);
+
+
+-- =========================================================
+-- 6. TRANSFERTS
+-- =========================================================
+
+INSERT INTO transferts (
+    insc_id,
+    status_transfert_id
+)
+VALUES
+    (1, 1),
+    (2, 2),
+    (4, 1);
+
+
+-- =========================================================
+-- 7. VÉRIFICATION
+-- =========================================================
+
+SELECT * FROM roles;
+
+SELECT * FROM annee_scolaires;
+
+SELECT * FROM etablissements;
+
+SELECT * FROM responsables;
+
+SELECT * FROM utilisateurs;
+
+SELECT * FROM classes;
+
+SELECT * FROM eleves;
+
+SELECT * FROM inscriptions;
+
+SELECT * FROM status_transfert;
+
+SELECT * FROM transferts;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 SECTION 2 — Base p6_gestion_notes, version simplifiée (dupliquée 3× à l'identique dans le fichier d'origine, fusionnée ici en une seule copie)
 

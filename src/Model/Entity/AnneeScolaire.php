@@ -1,61 +1,64 @@
 <?php
+namespace App\Model\Entity;
 
 class AnneeScolaire
 {
 
     private ?int $id;
-    private int $annee_debut;
-    private int $annee_fin;
-    private int $estActif;
+    private ?string $annee;
+    private ?int $estActif;
 
-    public function __construct(?int $id, int $annee_debut, int $annee_fin, int $estActif)
+    public function __construct(?int $id, ?string $annee, ?int $estActif)
     {
         $this->id = $id;
-        $this->annee_debut = $annee_debut;
-        $this->annee_fin = $annee_fin;
+        $this->annee = $annee;
         $this->estActif = $estActif;
     }
-
-    public function getId(): ?int
+    public function __call($method, $arguments)
     {
-        return $this->id;
-    }
-    public function setId(int $id): void
-    {
-        $this->id = $id;
-    }
-
-    public function getAnneeDebut(): int
-    {
-        return $this->annee_debut;
-    }
-    public function setAnneeDebut(int $annee_debut): void
-    {
-        $this->annee_debut = $annee_debut;
+        if (str_starts_with($method, 'get')) {
+            $propriete = lcfirst(substr($method, 3));
+            return $this->$propriete;
+        }
+        if (str_starts_with($method, 'set')) {
+            $propriete = lcfirst(substr($method, 3));
+            $this->$propriete = $arguments[0];
+            return;
+        }
     }
 
-    public function getAnneeFin(): int
-    {
-        return $this->annee_fin;
-    }
-    public function setAnneeFin(int $annee_fin): void
-    {
-        $this->annee_fin = $annee_fin;
-    }
-    public function getEstActif(): int
-    {
-        return $this->estActif;
-    }
-    public function setEstActif(int $estActif): void
-    {
-        $this->estActif = $estActif;
-    }
+    // public function getId(): ?int
+    // {
+    //     return $this->id;
+    // }
+    // public function setId(?int $id): void
+    // {
+    //     $this->id = $id;
+    // }
+
+    // public function getAnnee(): ?string
+    // {
+    //     return $this->annee;
+    // }
+    // public function setAnnee(?string $annee): void
+    // {
+    //     $this->annee = $annee;
+    // }
+
+    // public function getEstActif(): ?int
+    // {
+    //     return $this->estActif;
+    // }
+    // public function setEstActif(?int $estActif): void
+    // {
+    //     $this->estActif = $estActif;
+    // }
 
 
 
-    public static function toEntity(stdClass $obj): AnneeScolaire
+    public static function toEntity(\stdClass $obj): self
     {
-        return new AnneeScolaire(id: $obj->annee_scolaire, annee_debut: $obj->annee_debut, annee_fin: $obj->annee_fin, estActif: $obj->estactif);
+        return new self(id: $obj->annee_scolaire, annee: $obj->annee, estActif: $obj->estactif);
     }
 
 }

@@ -1,57 +1,197 @@
 <?php
+// namespace App\Core;
+// use PDOException;
+// use PDOStatement;
+// use PDO;
+// class Database
+// {
+
+//     private function __construct()
+//     {
+//     }
+
+//     private static function getInstance(): PDO|null
+//     {
+//         try {
+//             $instance = null;
+//             $dsn = "pgsql:host=localhost;dbname=gestion_note";
+//             $instance = new PDO($dsn, "postgres", "12345");
+//             $instance->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+//             return $instance;
+//         } catch (PDOException $e) {
+//             echo("Erreur PostgreSQL : " . $e->getMessage());
+//             return null;
+//         }
+//     }
+
+//     public static function query(string $sql, bool $single = true): mixed
+//     {
+//         $query = self::getInstance()->query($sql);
+//         return $single ? $query->fetch() : $query->fetchAll(PDO::FETCH_OBJ);
+//     }
+
+//     private static function prepare(string $sql, array $datas): PDOStatement
+//     {
+//         $prepare = Database::getInstance()->prepare($sql);
+//         $prepare->execute($datas);
+//         return $prepare;
+//     }
+
+//     public static function executeQuery(string $sql, array $datas, bool $single = true): mixed
+//     {
+//         $statement = self::prepare($sql, $datas);
+//         return $single ? $statement->fetch() : $statement->fetchAll(PDO::FETCH_OBJ);
+//     }
+
+//     public static function executeUpdate(string $sql, array $datas): int|string
+//     {
+//         $statement = self::prepare($sql, $datas);
+//         return (str_starts_with(strtoupper(trim($sql)), 'INSERT')) ? self::getInstance()->lastInsertId() : $statement->rowCount();
+//     }
+
+//     public static function getAllData(string $tableName): array
+//     {
+//         $sql = "SELECT * FROM $tableName";
+//         return self::query($sql, false);
+//     }
+// }
+
+
+
+
+
+namespace App\Core;
+
+use PDO;
+use PDOException;
+use PDOStatement;
 
 class Database
 {
+    private static ?PDO $instance = null;
 
     private function __construct()
     {
     }
 
-    private static function getInstance(): PDO|null
+    private static function getInstance(): PDO
     {
-        try {
-            $instance = null;
-            $dsn = "pgsql:host=localhost;dbname=gestion_note";
-            $instance = new PDO($dsn, "postgres", "12345");
-            $instance->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-            return $instance;
-        } catch (PDOException $e) {
-            die("Erreur PostgreSQL : " . $e->getMessage());
-            return null;
+        if (self::$instance === null) {
+
+            try {
+
+                $dsn = "pgsql:host=localhost;dbname=gestion_note";
+
+                self::$instance = new PDO(
+                    $dsn,
+                    "postgres",
+                    "12345"
+                );
+
+                self::$instance->setAttribute(
+                    PDO::ATTR_ERRMODE,
+                    PDO::ERRMODE_EXCEPTION
+                );
+
+            } catch (PDOException $e) {
+
+                die("Erreur PostgreSQL : " . $e->getMessage());
+            }
         }
+
+        return self::$instance;
     }
 
-    public static function query(string $sql, bool $single = true): mixed
-    {
+    public static function query(
+        string $sql,
+        bool $single = true
+    ): mixed {
+
         $query = self::getInstance()->query($sql);
-        return $single ? $query->fetch() : $query->fetchAll(PDO::FETCH_OBJ);
+
+        return $single
+            ? $query->fetch()
+            : $query->fetchAll(PDO::FETCH_OBJ);
     }
 
-    private static function prepare(string $sql, array $datas): PDOStatement
-    {
-        $prepare = Database::getInstance()->prepare($sql);
+    private static function prepare(
+        string $sql,
+        array $datas
+    ): PDOStatement {
+
+        $prepare = self::getInstance()->prepare($sql);
+
         $prepare->execute($datas);
+
         return $prepare;
     }
 
-    public static function executeQuery(string $sql, array $datas, bool $single = true): mixed
-    {
+    public static function executeQuery(
+        string $sql,
+        array $datas,
+        bool $single = true
+    ): mixed {
+
         $statement = self::prepare($sql, $datas);
-        return $single ? $statement->fetch() : $statement->fetchAll(PDO::FETCH_OBJ);
+
+        return $single
+            ? $statement->fetch()
+            : $statement->fetchAll(PDO::FETCH_OBJ);
     }
 
-    public static function executeUpdate(string $sql, array $datas): int|string
-    {
+    public static function executeUpdate(
+        string $sql,
+        array $datas
+    ): int|string {
+
         $statement = self::prepare($sql, $datas);
-        return (str_starts_with(strtoupper(trim($sql)), 'INSERT')) ? self::getInstance()->lastInsertId() : $statement->rowCount();
+
+        return str_starts_with(
+            strtoupper(trim($sql)),
+            'INSERT'
+        )
+            ? self::getInstance()->lastInsertId()
+            : $statement->rowCount();
     }
 
-    public static function getAllData(string $tableName): array
-    {
+    public static function getAllData(
+        string $tableName
+    ): array {
+
         $sql = "SELECT * FROM $tableName";
+
         return self::query($sql, false);
     }
+
+
+    public static function beginTransaction(): void
+    {
+        self::getInstance()->beginTransaction();
+    }
+
+    public static function commit(): void
+    {
+        self::getInstance()->commit();
+    }
+
+    public static function rollBack(): void
+    {
+        self::getInstance()->rollBack();
+    }
+
+    public static function inTransaction(): bool
+    {
+        return self::getInstance()->inTransaction();
+    }
 }
+
+
+
+
+
+
+
+
 
 
 

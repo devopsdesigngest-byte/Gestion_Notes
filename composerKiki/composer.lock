@@ -1,0 +1,53 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "d972f5768ba0d9da893451e70b3f69f5",
+    "packages": [
+        {
+            "name": "adja/test-baila",
+            "version": "v1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/AdjaNdour/php-Eleve-Namespace.git",
+                "reference": "3f783b067350622cf1a78877db5f9e0955f734f8"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/AdjaNdour/php-Eleve-Namespace/zipball/3f783b067350622cf1a78877db5f9e0955f734f8",
+                "reference": "3f783b067350622cf1a78877db5f9e0955f734f8",
+                "shasum": ""
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "App\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "authors": [
+                {
+                    "name": "AdjaNdour",
+                    "email": "adjacourandour4@gmail.com"
+                }
+            ],
+            "description": "correction",
+            "support": {
+                "issues": "https://github.com/AdjaNdour/php-Eleve-Namespace/issues",
+                "source": "https://github.com/AdjaNdour/php-Eleve-Namespace/tree/v1.0.0"
+            },
+            "time": "2026-08-21T13:02:20+00:00"
+        }
+    ],
+    "packages-dev": [],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": [],
+    "prefer-stable": false,
+    "prefer-lowest": false,
+    "platform": [],
+    "platform-dev": [],
+    "plugin-api-version": "2.6.0"
+}

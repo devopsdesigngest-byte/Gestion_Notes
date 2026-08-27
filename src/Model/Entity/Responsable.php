@@ -1,16 +1,17 @@
 <?php
+namespace App\Model\Entity;
 
 class Responsable
 {
 
     private ?int $id;
-    private string $prenom;
+    private ?string $prenom;
     private ?string $nom;
-    private string $numero;
-    private string $adresse;
+    private ?string $numero;
+    private ?string $adresse;
 
 
-    public function __construct(?int $id, string $prenom, ?string $nom, string $numero, string $adresse)
+    public function __construct(?int $id, ?string $prenom, ?string $nom, ?string $numero, ?string $adresse)
     {
         $this->id = $id;
         $this->prenom = $prenom;
@@ -19,57 +20,70 @@ class Responsable
         $this->adresse = $adresse;
     }
 
-    public function getId(): ?int
+    public function __call($method, $arguments)
     {
-        return $this->id;
+        if (str_starts_with($method, 'get')) {
+            $propriete = lcfirst(substr($method, 3));
+            return $this->$propriete;
+        }
+        if (str_starts_with($method, 'set')) {
+            $propriete = lcfirst(substr($method, 3));
+            $this->$propriete = $arguments[0];
+            return;
+        }
     }
 
-    public function setId(int $id): void
-    {
-        $this->id = $id;
-    }
+    // public function getId(): ?int
+    // {
+    //     return $this->id;
+    // }
 
-    public function getPrenom(): string
-    {
-        return $this->prenom;
-    }
+    // public function setId(?int $id): void
+    // {
+    //     $this->id = $id;
+    // }
 
-    public function setPrenom(string $prenom): void
-    {
-        $this->prenom = $prenom;
-    }
+    // public function getPrenom(): ?string
+    // {
+    //     return $this->prenom;
+    // }
 
-    public function getNom(): ?string
-    {
-        return $this->nom;
-    }
+    // public function setPrenom(?string $prenom): void
+    // {
+    //     $this->prenom = $prenom;
+    // }
 
-    public function setNom(?string $nom): void
-    {
-        $this->nom = $nom;
-    }
+    // public function getNom(): ?string
+    // {
+    //     return $this->nom;
+    // }
 
-    public function getNumero(): string
-    {
-        return $this->numero;
-    }
+    // public function setNom(?string $nom): void
+    // {
+    //     $this->nom = $nom;
+    // }
 
-    public function setNumero(string $numero): void
-    {
-        $this->numero = $numero;
-    }
+    // public function getNumero(): ?string
+    // {
+    //     return $this->numero;
+    // }
 
-    public function getAdresse(): string
-    {
-        return $this->adresse;
-    }
+    // public function setNumero(?string $numero): void
+    // {
+    //     $this->numero = $numero;
+    // }
 
-    public function setAdresse(string $adresse): void
-    {
-        $this->adresse = $adresse;
-    }
+    // public function getAdresse(): ?string
+    // {
+    //     return $this->adresse;
+    // }
 
-    public static function toEntity(stdClass $obj): Responsable
+    // public function setAdresse(?string $adresse): void
+    // {
+    //     $this->adresse = $adresse;
+    // }
+
+    public static function toEntity(\stdClass $obj): Responsable
     {
         return new Responsable(id: $obj->responsable, prenom: $obj->prenomresponsable, nom: $obj->nomresponsable, numero: $obj->numero, adresse: $obj->adresse);
     }

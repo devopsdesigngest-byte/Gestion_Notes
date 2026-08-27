@@ -1,0 +1,43 @@
+{
+    "packages": [
+        {
+            "name": "adja/test-baila",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/AdjaNdour/php-Eleve-Namespace.git",
+                "reference": "3f783b067350622cf1a78877db5f9e0955f734f8"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/AdjaNdour/php-Eleve-Namespace/zipball/3f783b067350622cf1a78877db5f9e0955f734f8",
+                "reference": "3f783b067350622cf1a78877db5f9e0955f734f8",
+                "shasum": ""
+            },
+            "time": "2026-08-21T13:02:20+00:00",
+            "type": "library",
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "App\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "authors": [
+                {
+                    "name": "AdjaNdour",
+                    "email": "adjacourandour4@gmail.com"
+                }
+            ],
+            "description": "correction",
+            "support": {
+                "issues": "https://github.com/AdjaNdour/php-Eleve-Namespace/issues",
+                "source": "https://github.com/AdjaNdour/php-Eleve-Namespace/tree/v1.0.0"
+            },
+            "install-path": "../adja/test-baila"
+        }
+    ],
+    "dev": true,
+    "dev-package-names": []
+}
